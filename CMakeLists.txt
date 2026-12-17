@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20.0)
-project(libcamera_ros)
+project(mrs_libcamera)
 
 # set the correct standards
 set(CMAKE_C_STANDARD 99)
@@ -73,22 +73,22 @@ ExternalProject_Add(libcamera_source
   INSTALL_COMMAND ${CMAKE_BINARY_DIR}/make_install_libcamera.sh
 )
 
-add_library(libcamera_ros INTERFACE)
-add_library(libcamera_ros::libcamera_ros ALIAS libcamera_ros)
+add_library(libcamera INTERFACE)
+add_library(${PROJECT_NAME}::libcamera ALIAS libcamera)
 
-set_target_properties(libcamera_ros
+set_target_properties(libcamera
   PROPERTIES
-    EXPORT_NAME libcamera_ros
-    OUTPUT_NAME libcamera_ros
+    EXPORT_NAME libcamera
+    OUTPUT_NAME libcamera
 )
 
-target_include_directories(libcamera_ros
+target_include_directories(libcamera
   INTERFACE
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
     $<INSTALL_INTERFACE:${LIBCAMERA_INCLUDEDIR}/libcamera>
 )
 
-target_link_libraries(libcamera_ros
+target_link_libraries(libcamera
   INTERFACE
     $<BUILD_INTERFACE:${LIBCAMERA_INSTALL_DIR}/${LIBCAMERA_LIBDIR}/libcamera.so>
     $<INSTALL_INTERFACE:$<INSTALL_PREFIX>/${LIBCAMERA_LIBDIR}/libcamera.so>
@@ -102,7 +102,7 @@ target_link_libraries(libcamera_ros
 ## |                           Install                          |
 ## --------------------------------------------------------------
 
-install(TARGETS libcamera_ros EXPORT export_${PROJECT_NAME}
+install(TARGETS libcamera EXPORT export_${PROJECT_NAME}
   ARCHIVE DESTINATION lib
   LIBRARY DESTINATION lib
   RUNTIME DESTINATION bin
