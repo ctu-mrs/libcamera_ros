@@ -112,6 +112,7 @@ install(DIRECTORY ${LIBCAMERA_INSTALL_DIR}/${LIBCAMERA_OPTDIR}/
   DESTINATION ${LIBCAMERA_OPTDIR}
   USE_SOURCE_PERMISSIONS
   PATTERN pkgconfig EXCLUDE
+  REGEX "/include/libpisp$" EXCLUDE
 )
 
 ament_environment_hooks(env-hooks/${PROJECT_NAME}_library_path.dsv.in)
