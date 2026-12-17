@@ -3,4 +3,4 @@
 DESTDIR=@LIBCAMERA_INSTALL_PREFIX@ meson install -C build
 
 cp -r @LIBCAMERA_INSTALL_DIR@/* @CMAKE_CURRENT_BINARY_DIR@
-cp -r @LIBCAMERA_INSTALL_DIR@/include/libcamera/libcamera @PROJECT_SOURCE_DIR@/include
+cp -r @LIBCAMERA_INSTALL_DIR@/@LIBCAMERA_INCLUDEDIR@/libcamera/libcamera @PROJECT_SOURCE_DIR@/include
