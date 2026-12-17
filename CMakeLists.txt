@@ -44,6 +44,11 @@ endif()
 
 include(ExternalProject)
 
+# own tree like the ROS *_vendor packages; the shared lib/ clashes with upstream ros-jazzy-libcamera
+set(LIBCAMERA_OPTDIR opt/${PROJECT_NAME})
+set(LIBCAMERA_LIBDIR ${LIBCAMERA_OPTDIR}/lib)
+set(LIBCAMERA_INCLUDEDIR ${LIBCAMERA_OPTDIR}/include)
+
 set(LIBCAMERA_INSTALL_PREFIX ${CMAKE_BINARY_DIR}/libcamera_install)
 set(LIBCAMERA_INSTALL_DIR ${LIBCAMERA_INSTALL_PREFIX}/${CMAKE_INSTALL_PREFIX})
 configure_file(make_install_libcamera.sh.in ${CMAKE_BINARY_DIR}/make_install_libcamera.sh)
@@ -54,7 +59,7 @@ ExternalProject_Add(libcamera_source
   GIT_REPOSITORY      https://github.com/raspberrypi/libcamera.git
   GIT_TAG             v0.7.0+rpt20260205
   GIT_SHALLOW         ON
-  CONFIGURE_COMMAND   meson setup build ../libcamera_source --prefix ${CMAKE_INSTALL_PREFIX} --libdir lib --buildtype ${MESON_BUILD_TYPE} --auto-features=disabled
+  CONFIGURE_COMMAND   meson setup build ../libcamera_source --prefix ${CMAKE_INSTALL_PREFIX} --libdir ${LIBCAMERA_LIBDIR} --libexecdir ${LIBCAMERA_OPTDIR}/libexec --datadir ${LIBCAMERA_OPTDIR}/share --includedir ${LIBCAMERA_INCLUDEDIR} --buildtype ${MESON_BUILD_TYPE} --auto-features=disabled
   -Dpipelines=rpi/pisp
   -Dipas=rpi/pisp
   -Dv4l2=false
@@ -80,17 +85,17 @@ set_target_properties(libcamera_ros
 target_include_directories(libcamera_ros
   INTERFACE
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-    $<INSTALL_INTERFACE:include>
+    $<INSTALL_INTERFACE:${LIBCAMERA_INCLUDEDIR}/libcamera>
 )
 
 target_link_libraries(libcamera_ros
   INTERFACE
-    $<BUILD_INTERFACE:${LIBCAMERA_INSTALL_DIR}/lib/libcamera.so>
-    $<INSTALL_INTERFACE:$<INSTALL_PREFIX>/lib/libcamera.so>
-    $<BUILD_INTERFACE:${LIBCAMERA_INSTALL_DIR}/lib/libcamera-base.so>
-    $<INSTALL_INTERFACE:$<INSTALL_PREFIX>/lib/libcamera-base.so>
-    $<BUILD_INTERFACE:${LIBCAMERA_INSTALL_DIR}/lib/libpisp.so>
-    $<INSTALL_INTERFACE:$<INSTALL_PREFIX>/lib/libpisp.so>
+    $<BUILD_INTERFACE:${LIBCAMERA_INSTALL_DIR}/${LIBCAMERA_LIBDIR}/libcamera.so>
+    $<INSTALL_INTERFACE:$<INSTALL_PREFIX>/${LIBCAMERA_LIBDIR}/libcamera.so>
+    $<BUILD_INTERFACE:${LIBCAMERA_INSTALL_DIR}/${LIBCAMERA_LIBDIR}/libcamera-base.so>
+    $<INSTALL_INTERFACE:$<INSTALL_PREFIX>/${LIBCAMERA_LIBDIR}/libcamera-base.so>
+    $<BUILD_INTERFACE:${LIBCAMERA_INSTALL_DIR}/${LIBCAMERA_LIBDIR}/libpisp.so>
+    $<INSTALL_INTERFACE:$<INSTALL_PREFIX>/${LIBCAMERA_LIBDIR}/libpisp.so>
 )
 
 ## --------------------------------------------------------------
@@ -103,28 +108,13 @@ install(TARGETS libcamera_ros EXPORT export_${PROJECT_NAME}
   RUNTIME DESTINATION bin
 )
 
-install(DIRECTORY ${LIBCAMERA_INSTALL_DIR}/include/libcamera/libcamera
-  DESTINATION include
-)
-
-install(
-  DIRECTORY ${LIBCAMERA_INSTALL_DIR}/lib/
-  DESTINATION lib/
-  FILES_MATCHING PATTERN "*.so*"
-)
-
-install(DIRECTORY ${LIBCAMERA_INSTALL_DIR}/share/libpisp
-  DESTINATION share
-)
-
-install(DIRECTORY ${LIBCAMERA_INSTALL_DIR}/share/libcamera
-  DESTINATION share
-)
-
-install(DIRECTORY ${LIBCAMERA_INSTALL_DIR}/libexec
+install(DIRECTORY ${LIBCAMERA_INSTALL_DIR}/${LIBCAMERA_OPTDIR}/
+  DESTINATION ${LIBCAMERA_OPTDIR}
   USE_SOURCE_PERMISSIONS
-  DESTINATION share/..
+  PATTERN pkgconfig EXCLUDE
 )
+
+ament_environment_hooks(env-hooks/${PROJECT_NAME}_library_path.dsv.in)
 
 ament_export_libraries(
   ${LIBRARIES}
